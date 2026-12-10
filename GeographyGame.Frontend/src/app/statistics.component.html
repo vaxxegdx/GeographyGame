@@ -1,0 +1,47 @@
+<section class="page-heading">
+  <div>
+    <h1>Статистика</h1>
+  </div><button class="icon-button" (click)="load()" title="Обновить">↻</button>
+</section>
+<div class="stat-tabs">@for (item of tabs;track item.key) {<button [class.active]="tab()===item.key"
+    (click)="select(item.key)">{{item.label}}</button>}</div>
+@if(tab()==='player-stats' || tab()==='country-photos'){<div class="panel id-filter">
+  <label>ID
+    {{tab()==='player-stats'?'игрока':'страны'}}<input type="number" min="1" [(ngModel)]="recordId"></label>
+    <button
+    class="button secondary" (click)="load()">Показать</button></div>}
+@if(error()){<div class="notice error">{{error()}} <button (click)="load()">Повторить</button></div>}
+@if (tab()==='overview' && overview()) {
+  <div class="metric-grid">
+    @for (metric of metrics;track metric.key)
+    {
+  <article class="panel metric">
+    <div class="card-icon">
+        <img
+          class="card-flag-image"
+          src="gubkinlogo.svg"
+        >
+      </div>
+    <div class="metric-label">{{metric.label}}</div>
+    <strong>{{overview()?.[metric.key] ?? 0}}</strong>
+      <small>за всё время</small>
+    </article>
+  }
+  </div>
+<section class="panel stat-callout">
+  <div>
+    <div class="eyebrow">СООБЩЕСТВО</div>
+    <h2>Игроки и их достижения</h2>
+    <p>Посмотрите рейтинг пользователей и динамику активности в игре.</p>
+  </div><button class="button secondary" (click)="select('leaderboard')">Открыть рейтинг</button>
+</section>}
+@if(tab()!=='overview' && data().length){<section class="panel table-wrap">
+  <table>
+    <thead>
+      <tr>@for(col of columns();track col){<th>{{label(col)}}</th>}</tr>
+    </thead>
+    <tbody>@for(row of data();track row['userId'] ?? row['countryId'] ?? row['id'] ?? $index){<tr>@for(col of
+        columns();track col){<td>{{format(row[col])}}</td>}</tr>}</tbody>
+  </table>
+</section>}
+@if(!error() && tab()!=='overview' && data().length===0){<div class="panel empty">Нет данных для этого раздела.</div>}

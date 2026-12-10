@@ -1,0 +1,9 @@
+{
+  "/Country": { "target": "http://localhost:5182", "secure": false },
+  "/User": { "target": "http://localhost:5182", "secure": false },
+  "/Match": { "target": "http://localhost:5182", "secure": false },
+  "/TravelPhoto": { "target": "http://localhost:5182", "secure": false },
+  "/Statistics": { "target": "http://localhost:5182", "secure": false },
+  "/api": { "target": "http://localhost:5182", "secure": false },
+  "/uploads": { "target": "http://localhost:5182", "secure": false }
+}

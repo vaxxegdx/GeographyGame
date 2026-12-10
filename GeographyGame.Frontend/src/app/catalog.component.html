@@ -1,0 +1,119 @@
+<section class="page-heading">
+  <div>
+    <h1>{{ title }}</h1>
+  </div>
+  @if (auth.isAdmin()) { <button class="button primary" (click)="openCreate()">Добавить запись</button> }
+</section>
+<div class="panel toolbar">
+  <label class="search"><input [(ngModel)]="query" placeholder="Поиск" aria-label="Поиск"></label>
+  <div class="toolbar-right"><span class="count">{{ filteredRows.length }} записей</span>
+    <div class="view-toggle"><button [class.active]="view==='table'" (click)="view='table'"
+        aria-label="Таблица">☷</button><button [class.active]="view==='cards'" (click)="view='cards'"
+        aria-label="Карточки">▦</button></div>
+    <button class="icon-button" (click)="load()" title="Обновить">↻</button>
+  </div>
+</div>
+@if (error()) { <div class="notice error">{{ error() }} <button (click)="load()">Повторить</button></div> }
+@if (loading()) { <div class="panel empty">Загружаем данные</div> }
+@else if (filteredRows.length === 0) { <div class="panel empty"><span>⌕</span><strong>Ничего не
+    найдено</strong><small>Проверьте запрос или добавьте новую запись.</small></div> }
+@else if (view === 'table') {
+<div class="panel table-wrap">
+  <table>
+    <thead>
+      <tr>@for (column of columns; track column) { <th><button (click)="sortBy(column)">{{ columnLabel(column) }} <span
+              class="sort-mark">{{ sortKey===column ? (sortAsc ? '↑' : '↓') : '↕' }}</span></button></th> } @if
+        (auth.isAdmin()) { <th class="actions-col">ДЕЙСТВИЯ</th> }</tr>
+    </thead>
+    <tbody>@for (row of sortedRows; track row['id'] ?? $index) { <tr>@for (column of columns; track column) { <td>@if
+          (isImage(column)) { @if (row[column]) { <img class="country-image" [src]="imageUrl(row[column])" alt=""
+            (error)="hideBrokenImage($event)"> } @else { — } } @else if (column === 'countryId') { {{ countryName(row[column]) }} } @else if (column === 'status') { <span class="status"
+            [class]="statusClass(row[column])">{{ statusText(row[column]) }}</span> } @else if (isDate(column)) { {{
+          formatDate(row[column]) }} } @else { {{ displayValue(row[column]) }} }</td> } @if (auth.isAdmin()) { <td
+          class="row-actions"><button (click)="openEdit(row)" title="Изменить"></button><button (click)="remove(row)"
+            title="Удалить"></button></td> }</tr> }</tbody>
+  </table>
+</div>
+} @else {
+<div class="card-grid">@for (row of filteredRows; track row['id'] ?? $index) {
+  <article class="panel data-card">
+    @if (kind === 'countries' && row['flagImgPath']) {
+    <div class="card-flag">
+      <img class="card-flag-image" [src]="imageUrl(row['flagImgPath'])"
+        [alt]="'Флаг страны ' + primary(row)">
+    </div>
+    }
+    @if (kind === 'users') {
+    <div class="card-icon">
+      <img class="card-flag-image" src="gubkinlogo.svg">
+    </div>
+    }
+    <div class="card-top"><span class="record-id">№{{ row['id'] ?? '—'
+        }}</span></div>
+    <h3>{{ primary(row) }}</h3>
+    <div class="card-fields">@for (column of cardColumns(row); track column) { <div><span>{{ columnLabel(column)
+          }}</span><strong>{{ displayColumnValue(column, row[column]) }}</strong></div> }</div>@if (auth.isAdmin()) { <div
+      class="card-actions"><button class="button subtle" (click)="openEdit(row)">Изменить</button><button
+        class="button danger-ghost" (click)="remove(row)">Удалить</button></div> }
+  </article> }
+</div>
+}
+
+
+@if (editing()) { <div class="modal-backdrop" (click)="close()">
+  <section class="modal panel" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">{{ editingId ? 'ИЗМЕНЕНИЕ' : 'НОВАЯ ЗАПИСЬ' }}</div>
+        <h2>{{ editingId ? 'Редактировать' : 'Добавить' }}: {{ title.toLowerCase() }}</h2>
+      </div><button class="icon-button" (click)="close()">×</button>
+    </div>
+    <form #entryForm="ngForm" (ngSubmit)="save(entryForm)" class="form-grid">@for (field of fields; track field.key) {
+      <label class="field" [class.full]="field.type==='textarea'"><span>{{ field.label }} @if (isFieldRequired(field)) {
+          <i>*</i> }</span>
+        @if (field.type==='textarea') { <textarea [name]="field.key" [(ngModel)]="draft[field.key]"
+          [required]="isFieldRequired(field)" rows="3"></textarea> }
+        @else if (field.type==='country-select') {
+          <select [name]="field.key" [(ngModel)]="draft[field.key]" [required]="isFieldRequired(field)">
+            <option [ngValue]="null" disabled>Выберите страну</option>
+            @for (country of countryOptions; track country['id']) {
+              <option [ngValue]="country['id']">{{ country['name'] }} (ID {{ country['id'] }})</option>
+            }
+          </select>
+        }
+        @else if (field.type==='player-select') {
+          <select [name]="field.key" [(ngModel)]="draft[field.key]" [required]="isFieldRequired(field)">
+            <option [ngValue]="null" disabled>Выберите игрока</option>
+            @for (player of playerOptions; track player['id']) {
+              <option [ngValue]="player['id']">{{ player['login'] }} (ID {{ player['id'] }})</option>
+            }
+          </select>
+        }
+        @else if (field.type==='status-select') {
+          <select [name]="field.key" [(ngModel)]="draft[field.key]" [required]="isFieldRequired(field)">
+            <option [ngValue]="null" disabled>Выберите статус</option>
+            <option [ngValue]="0">Ожидание</option>
+            <option [ngValue]="1">Идёт игра</option>
+            <option [ngValue]="2">Завершён</option>
+            <option [ngValue]="3">Отменён</option>
+          </select>
+        }
+        @else { <input [name]="field.key" [type]="field.type || 'text'" [(ngModel)]="draft[field.key]"
+          [required]="isFieldRequired(field)" [min]="field.type==='number' ? 0 : null"
+          [attr.minlength]="field.key==='password' ? 8 : null" /> }
+        @if (kind === 'countries' && isCountryImageField(field.key)) {
+          <span class="file-picker-title">Или выберите файл изображения</span>
+          <input class="image-file-input" type="file" [attr.name]="'file-' + field.key"
+            accept=".png,.jpg,.jpeg,.webp,.gif" (change)="onImageSelected($event, field.key)">
+          @if (selectedImageName(field.key)) {
+            <small>Выбран файл: {{ selectedImageName(field.key) }}</small>
+          }
+        }
+        @if (field.hint) { <small>{{ field.hint }}</small> }</label> }
+      @if (formError()) { <div class="notice error form-error">{{ formError() }}</div> }<div class="modal-actions">
+        <button type="button" class="button secondary" (click)="close()">Отмена</button><button class="button primary"
+          [disabled]="entryForm.invalid || saving()">{{ saving() ? 'Сохранение...' : 'Сохранить' }}</button>
+      </div>
+    </form>
+  </section>
+</div> }

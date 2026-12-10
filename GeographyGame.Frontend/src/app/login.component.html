@@ -1,0 +1,24 @@
+<div class="login-layout">
+    <section class="panel login-card">
+        <a routerLink="/countries" class="back-link">На главную</a>
+        <h2>Вход в систему</h2>
+        <form (ngSubmit)="submit()" #form="ngForm">
+            <label class="field">
+                <span>Логин</span>
+                <input name="login" [(ngModel)]="login" required autocomplete="username" placeholder="Ваш логин">
+            </label>
+            <label class="field">
+                <span>Пароль</span>
+                <input name="password" [(ngModel)]="password" required type="password"
+                    autocomplete="current-password" placeholder="Ваш пароль">
+            </label>
+            @if (error()) {
+                <div class="notice error">{{ error() }}</div>
+            }
+            <button class="button primary login-submit" [disabled]="form.invalid || busy()">
+                {{ busy() ? 'Входим' : 'Войти в аккаунт' }}
+                <span></span>
+            </button>
+        </form>
+    </section>
+</div>

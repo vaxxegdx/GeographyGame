@@ -1,0 +1,20 @@
+<header class="topbar"><a routerLink="/countries" class="brand">
+    <img class="logotype" src="earth-logo.svg">
+    <span><b>Geography Game</b></span></a>
+  <nav class="main-nav">
+    <a routerLink="/countries" routerLinkActive="active">Страны</a>
+    <a routerLink="/users" routerLinkActive="active">Игроки</a>
+    <a routerLink="/matches" routerLinkActive="active">Матчи</a>
+    <a routerLink="/photos" routerLinkActive="active">Фотографии</a>
+    <a routerLink="/statistics" routerLinkActive="active">Статистика</a>
+  </nav>
+  <div class="account">
+    @if(auth.isLoggedIn()) {<span class="role-pill"><i></i>{{auth.isAdmin()?'Администратор':'Пользователь'}}</span>
+    <button class="button secondary small" (click)="auth.logout()">Выйти</button>}
+    @else {
+    <a routerLink="/login" class="button dark small">Войти</a>
+    }
+  </div>
+</header>
+<main class="main-content"><router-outlet/></main>
+<footer>GEOGRAPHY GAME - 2026</footer>
